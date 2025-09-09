@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday</title>
+    <link rel="icon" href="icon.png" type="image/x-icon">
+    <style>
+        html, body {height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; background: radial-gradient(circle at top, #1e003f, #0b001f); color: #fff; overflow-x: hidden; position: relative;}
+        .container {background-color: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; box-shadow: 0 0 20px rgba(124,92,255,0.6); max-width: 700px; margin: auto; position: relative; z-index: 2;}
+        h1 {margin-bottom: 20px; color:#dcb3ff; text-shadow: 0 0 10px #ffb3ff; text-align:center;}
+        .question {margin: 30px 0;}
+        .answers {display: flex; flex-direction: column; gap: 10px;}
+        .btn {padding: 12px; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; background-color: #4b0082; color: #fff; transition: background 0.3s, transform 0.2s; min-width:200px;}
+        .btn:hover {background-color: #7c5cff; transform: translateY(-2px);}
+        .btn.correct {background-color: #22c55e;}
+        .btn.wrong {background-color: #ef4444;}
+        .overlay {display:none; margin-top: 10px; text-align:center;}
+        .overlay img {max-width:80%; border-radius:12px; cursor: pointer; border:2px solid #7c5cff; display:block; margin:auto;}
+        #completionMessage {display:none; margin-top:30px; padding:20px; background:#6b3d99; color:#fff; border-radius:15px; box-shadow: 0 0 30px #7c5cff; position: relative; z-index: 2;}
+        #completionMessage img {border-radius:12px; margin-top:10px; cursor:pointer; border:2px solid #7c5cff; display:block; margin:auto;}
+        .star {position: absolute; background: #b19cd9; border-radius: 50%; opacity: 0.7; animation: floatStar linear infinite; z-index:1;}
+        @keyframes floatStar {0% {transform: translateY(0px) translateX(0px) rotate(0deg); opacity:0.7;} 50% {transform: translateY(-30px) translateX(20px) rotate(180deg); opacity:1;} 100% {transform: translateY(0px) translateX(0px) rotate(360deg); opacity:0.7;}}
+        .confetti {position: absolute; width: 8px; height: 8px; border-radius: 50%; z-index: 3; animation: confettiDrop 4s cubic-bezier(0.49, 0.03, 0.32, 0.99) forwards;}
+        @keyframes confettiDrop {0% {transform: translateY(0) rotate(0deg) scale(1); opacity:1;} 100% {transform: translateY(300px) rotate(720deg) scale(0.5); opacity:0;}}
+        .floatingText {position: absolute; color: #ffb3ff; font-size: 14px; pointer-events: none; animation: floatText linear infinite; z-index:1;}
+        @keyframes floatText {0% {transform: translateY(0px);} 50% {transform: translateY(-50px);} 100% {transform: translateY(0px);}}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>С Днём Рождения, Дашенька! 🎉💜</h1>
+        <div class="overlay" id = "main" style="display: block;"><img src="dasha.jpg" alt="Подсказка"><h1>Ответь на все вопросы викторины, чтобы получить свой приз</h1></div>
+        <div id="quiz"></div>
+        <div id="completionMessage">
+            <h2>Ты правда думаешь, что я заставлю тебя выбирать подарок, глупышка? Я дарю тебе все варианты разом</h2>
+            <h2>Ты молодец 💖! <br> Отличная девушка и хороший человек! <br> Продолжай радовать окружающий мир своей красотой, человечностью и любовью. <br>С днём рождения! 🥳</h2>
+            <div class="overlay" style="display: block;"><img id="completionImg" src="end.jpg" alt="Праздничная картинка"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('main').addEventListener('click', function() {
+        var imageUrl = 'dasha.jpg';
+        var newTab = window.open(imageUrl, '_blank');
+        newTab.focus();
+        });
+
+        const QUESTIONS = [
+            {q: 'Какой язык программирования используется для веб-страниц?', a:['Python','JavaScript','C++','Ruby'], correct:1, img:'https://picsum.photos/seed/1/300/200'},
+            {q: 'Сколько звезд у нашей Солнечной системы?', a:['1','2','8','0'], correct:0, img:'https://picsum.photos/seed/2/300/200'},
+            {q: 'Столица Франции?', a:['Берлин','Париж','Мадрид','Лиссабон'], correct:1, img:'https://picsum.photos/seed/3/300/200'},
+            {q: 'Какой газ преобладает в атмосфере Земли?', a:['Кислород','Азот','Углекислый газ','Гелий'], correct:1, img:'https://picsum.photos/seed/4/300/200'},
+            {q: 'Сколько часов в одном дне?', a:['24','12','36','20'], correct:0, img:'https://picsum.photos/seed/5/300/200'},
+            {q: 'Какой цвет получается при смешении синего и жёлтого?', a:['Фиолетовый','Зелёный','Коричневый','Розовый'], correct:1, img:'https://picsum.photos/seed/6/300/200'},
+            {q: 'Что такое HTML?', a:['Язык программирования','Язык разметки','CSS-фреймворк','База данных'], correct:1, img:'https://picsum.photos/seed/7/300/200'},
+            {q: 'Кто написал "Войну и мир"?', a:['Достоевский','Толстой','Чехов','Пушкин'], correct:1, img:'https://picsum.photos/seed/8/300/200'},
+            {q: 'Какой элемент имеет химический символ O?', a:['Золото','Кислород','Углерод','Серебро'], correct:1, img:'https://picsum.photos/seed/9/300/200'},
+            {q: 'А теперь самый важный вопрос, какой ты хочешь подарок?', a:['Telegram Premium на год','Cyberpunk 2077 в Steam','Боевой пропуск Valorant','600 гривен на карту'], correct:0, img:'neuro/cyberpunk.jpg'}
+        ];
+
+        const quizEl = document.getElementById('quiz');
+        const completionMsg = document.getElementById('completionMessage');
+        const completionImg = document.getElementById('completionImg');
+        let answeredCount = 0;
+
+        completionImg.addEventListener('click', ()=>{window.open(completionImg.src,'_blank');});
+
+        QUESTIONS.forEach((q,i) => {
+            const qDiv = document.createElement('div');
+            qDiv.className = 'question';
+            qDiv.innerHTML = `<h2>${i+1}. ${q.q}</h2>`;
+            const answersDiv = document.createElement('div');
+            answersDiv.className = 'answers';
+
+            const overlayDiv = document.createElement('div');
+            overlayDiv.className='overlay';
+            const img = document.createElement('img');
+            img.src = q.img;
+            img.alt = 'Подсказка';
+            img.addEventListener('click', ()=>{window.open(q.img,'_blank');});
+            overlayDiv.appendChild(img);
+
+            q.a.forEach((ans,j) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn';
+                btn.textContent = ans;
+                btn.addEventListener('click',()=>{
+                    if(btn.disabled) return;
+                    Array.from(answersDiv.children).forEach((b, idx)=>{
+                        b.disabled = true;
+                        if(i === 9 || idx === q.correct) b.classList.add('correct');
+                        if(idx === j && j !== q.correct && i !== 9) b.classList.add('wrong');
+                    });
+                    overlayDiv.style.display='block';
+                    answeredCount++;
+                    if(answeredCount === QUESTIONS.length){
+                        scrollToCompletion();
+                        showConfetti();
+                    }
+                });
+                answersDiv.appendChild(btn);
+            });
+
+            qDiv.appendChild(answersDiv);
+            qDiv.appendChild(overlayDiv);
+            quizEl.appendChild(qDiv);
+        });
+
+        function scrollToCompletion(){
+            completionMsg.style.display='block';
+            completionMsg.scrollIntoView({behavior:'smooth'});
+        }
+
+        function showConfetti(){
+            const colors = ['#FF3B3B','#FFBD3B','#3BFF57','#3BB8FF','#7c5cff'];
+            for(let i=0;i<100;i++){
+                const conf = document.createElement('div');
+                conf.className='confetti';
+                conf.style.left = Math.random()*100 + '%';
+                conf.style.top = completionMsg.offsetTop + 'px';
+                conf.style.width = conf.style.height = (5+Math.random()*5)+'px';
+                conf.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+                conf.style.animationDuration = (3+Math.random()*2)+'s';
+                document.body.appendChild(conf);
+                setTimeout(()=>conf.remove(), 4000);
+            }
+        }
+
+const floatingTextsArray = ['🤡','🤑','❤️','💰','💕','✨'];
+const starsPerBatch = 100;
+const textsPerBatch = 6;
+
+function addStarsAndTexts() {
+    const viewportHeight = window.innerHeight;
+    const viewportWidth = window.innerWidth;
+
+    // создаём звёзды
+    for(let i=0;i<starsPerBatch;i++){
+        const star = document.createElement('div');
+        star.className='star';
+        const size = Math.random()*4+2;
+        star.style.width = star.style.height = size+'px';
+        star.style.top = Math.random()*(viewportHeight - size)+'px';
+        star.style.left = Math.random()*(viewportWidth - size)+'px';
+        star.style.animationDuration = 5+Math.random()*5+'s';
+        star.style.position = 'fixed'; // чтобы не увеличивалась высота страницы
+        document.body.appendChild(star);
+    }
+
+    // создаём летающий текст
+    for(let i=0;i<textsPerBatch;i++){
+        const ft = document.createElement('div');
+        ft.className='floatingText';
+        ft.textContent = floatingTextsArray[Math.floor(Math.random()*floatingTextsArray.length)];
+        ft.style.top = Math.random()*(viewportHeight - 24)+'px'; // 24px — высота текста
+        ft.style.left = Math.random()*(viewportWidth - 24)+'px';
+        ft.style.animationDuration = 4+Math.random()*4+'s';
+        ft.style.position = 'fixed'; // фиксированная позиция
+        document.body.appendChild(ft);
+    }
+}
+
+// запускаем один раз
+addStarsAndTexts();
+
+// при изменении размеров окна пересоздаём элементы
+window.addEventListener('resize', ()=>{
+    document.querySelectorAll('.star, .floatingText').forEach(el=>el.remove());
+    addStarsAndTexts();
+});
+    </script>
+</body>
+</html>
